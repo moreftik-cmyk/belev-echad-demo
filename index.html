@@ -208,6 +208,10 @@
   setTimeout(normalizeCalendarColumns,0);
   function removeMemberTreatmentDuplicateBubbles(){const card=document.querySelector('#memberTreatments .card');if(!card)return;card.querySelectorAll('div[style*="display:flex"]').forEach(row=>{const text=row.textContent||'';if(text.includes('כל הטיפולים')||text.includes('טיפולים פיזיים')||text.includes('טיפולים רגשיים')||text.includes('טיפולים משלימים'))row.remove();});}
   removeMemberTreatmentDuplicateBubbles();
+  function renderMemberTreatmentCalendar(house='all'){const card=document.querySelector('#memberTreatments .card');if(!card||typeof treatmentCalendarMarkup!=='function')return;let cal=document.getElementById('memberTreatmentCalendar');if(!cal){cal=document.createElement('div');cal.id='memberTreatmentCalendar';cal.className='calendar-grid';const anchor=card.querySelector('.treatment-house-switch');if(anchor)anchor.insertAdjacentElement('afterend',cal);else card.appendChild(cal);}cal.innerHTML=treatmentCalendarMarkup('',null,house);normalizeCalendarColumns();}
+  const previousSelectTreatmentHouse=selectTreatmentHouse;selectTreatmentHouse=function(house){previousSelectTreatmentHouse(house);document.querySelectorAll('#memberTreatments .member-treatment-row').forEach(row=>row.classList.add('hidden'));renderMemberTreatmentCalendar(house);};
+  document.querySelectorAll('#memberTreatments .member-treatment-row').forEach(row=>row.classList.add('hidden'));
+  renderMemberTreatmentCalendar('all');
 </script>
 </body>
 </html>

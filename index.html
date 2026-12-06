@@ -206,6 +206,8 @@
   const previousWorkspaceCalendar=renderTreatmentWorkspaceCalendar;renderTreatmentWorkspaceCalendar=function(name,type,house){previousWorkspaceCalendar(name,type,house);normalizeCalendarColumns();};
   const previousMainCalendar=renderMainTreatmentCalendar;renderMainTreatmentCalendar=function(house='all'){previousMainCalendar(house);normalizeCalendarColumns();};
   setTimeout(normalizeCalendarColumns,0);
+  function removeMemberTreatmentDuplicateBubbles(){const card=document.querySelector('#memberTreatments .card');if(!card)return;card.querySelectorAll('div[style*="display:flex"]').forEach(row=>{const text=row.textContent||'';if(text.includes('כל הטיפולים')||text.includes('טיפולים פיזיים')||text.includes('טיפולים רגשיים')||text.includes('טיפולים משלימים'))row.remove();});}
+  removeMemberTreatmentDuplicateBubbles();
 </script>
 </body>
 </html>

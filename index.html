@@ -11,6 +11,7 @@
 <style>
   /* Belev Echad brand layer */
   .filter-label{font-size:12px;font-weight:700;color:var(--navy);margin:14px 0 6px}
+  .treatment-type-bubbles{display:flex!important;gap:8px;flex-wrap:wrap}.treatment-type-bubble{display:inline-flex!important;align-items:center;border:0!important;border-radius:999px!important;background:#edf4ff!important;box-shadow:none!important;padding:7px 12px!important;cursor:pointer}.treatment-type-bubble .small{display:none}
   :root{--ink:#172b45;--line:#dce7f2;--bg:#f7fbff;--teal:#245fe5;--teal2:#e8f4ff;--navy:#102d52;--cyan:#37c9d2;--shadow:0 12px 30px #173a6514}
   .side{background:#fff;color:var(--navy);border-left:1px solid var(--line)}
   .brand{justify-content:center;min-height:112px}
@@ -179,6 +180,7 @@
   let selectedMemberHouse='all';function filterMembersHouse(house){selectedMemberHouse=house;const label=document.querySelector('.member-filter-label'),filters=document.querySelector('#staffMembers .member-status-filters');if(label)label.classList.remove('hidden');if(filters)filters.classList.remove('hidden');filterMemberStatus('all');}function filterMemberStatus(status){document.querySelectorAll('.member-row').forEach(row=>row.classList.toggle('hidden',(selectedMemberHouse!=='all'&&row.dataset.house!==selectedMemberHouse)||(status!=='all'&&row.dataset.status!==status)));}
   document.head.insertAdjacentHTML('beforeend','<style>.member-house-filter button,.member-status-filters button,.treatment-house-switch button{padding:6px 10px;font-size:12px}.type-card{padding:12px}</style>');
   enhanceNavigation();
+  (function(){const staff=document.querySelector('#staffTreatments .card');if(!staff)return;staff.querySelectorAll(':scope > div').forEach(el=>{if(!el.classList.contains('card-head')&&!el.classList.contains('notice')&&!el.classList.contains('staff-treatment-types')&&!el.classList.contains('treatment-house-switch')&&!el.classList.contains('member-status-filters')){if(el.textContent.includes('כל הטיפולים')||el.classList.contains('grid')||el.id==='treatmentCalendar'||el.id==='treatmentList'||el.classList.contains('treatment-row')||el.classList.contains('calendar-toolbar'))el.remove();}});document.querySelectorAll('#staffTreatments .grid,#staffTreatments .calendar-toolbar,#staffTreatments #treatmentCalendar,#staffTreatments #treatmentList,#staffTreatments .treatment-row').forEach(x=>x.remove());document.querySelectorAll('.type-grid').forEach(grid=>grid.classList.add('treatment-type-bubbles'));document.querySelectorAll('.type-card').forEach(card=>card.classList.add('treatment-type-bubble'));})();
 </script>
 </body>
 </html>

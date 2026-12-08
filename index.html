@@ -364,6 +364,109 @@
   document.head.insertAdjacentHTML('beforeend','<style>.activities-primary-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.activities-primary-tabs button{border-radius:999px;padding:9px 16px}.activities-primary-tabs button.active{background:var(--teal);color:white}@media(max-width:700px){.activities-primary-tabs{width:100%}.activities-primary-tabs button{flex:1;min-height:44px}.side{overflow-y:auto;overflow-x:hidden;max-height:100dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.side .nav{padding-bottom:22px}}</style>');
 })();
 </script>
+<script>
+  // Final staff-side simplification pass requested during product review.
+  (function () {
+    const staffActivities = document.getElementById('staffActivities');
+    const memberActivities = document.getElementById('memberActivities');
+
+    document.querySelectorAll('#staffNav button span').forEach((span) => {
+      if (span.textContent.trim() === 'פעילויות ושירותים') span.textContent = 'פעילויות';
+    });
+
+    function removeServicesFromActivities(container) {
+      if (!container) return;
+      container.querySelectorAll('.activities-primary-tabs').forEach((tabs) => {
+        tabs.querySelector('[data-tab="services"]')?.remove();
+        tabs.querySelectorAll('button').forEach((button) => {
+          button.dataset.tab = 'activities';
+          button.textContent = 'פעילויות';
+          button.className = 'action';
+        });
+      });
+      container.querySelectorAll('[data-primary-tab="services"]').forEach((row) => row.remove());
+      container.querySelectorAll('h2').forEach((heading) => {
+        if (heading.textContent.includes('פעילויות ושירותים')) heading.textContent = 'ניהול פעילויות';
+        if (heading.textContent.trim() === 'שירותים ובקשות') heading.closest('.card')?.remove();
+      });
+      container.querySelectorAll('p').forEach((p) => {
+        p.textContent = p.textContent
+          .replace(' ופעילויות', ' ופעילויות')
+          .replace('עם הרשמות, בקשות, מכסות ונוכחות', 'עם הרשמות, מכסות ונוכחות')
+          .replace(' או שירותים שמתקדמים באמצעות בקשה', '');
+      });
+    }
+    removeServicesFromActivities(staffActivities);
+    removeServicesFromActivities(memberActivities);
+
+    if (staffActivities) {
+      const homeRow = [...staffActivities.querySelectorAll('.activity-row')]
+        .find((row) => row.textContent.includes('פעילויות קבועות בבית'));
+      if (homeRow) {
+        const button = homeRow.querySelector('button');
+        if (button) {
+          button.textContent = 'בחירת בית';
+          button.onclick = () => showDemoModal('פעילויות בבית',
+            '<div class="notice">בחרי את בית העמותה כדי לראות את הפעילויות המקומיות.</div>' +
+            '<div class="treatment"><strong>פעילות בית — קריית אונו</strong><button class="action" onclick="openStaffActivityList(\'פעילויות בית — קריית אונו\')">פתיחה</button></div>' +
+            '<div class="treatment"><strong>פעילות בית — ירושלים</strong><button class="action" onclick="openStaffActivityList(\'פעילויות בית — ירושלים\')">פתיחה</button></div>');
+        }
+      }
+    }
+
+    const intake = document.getElementById('staffIntake');
+    if (intake && !intake.querySelector('.intake-request-tabs')) {
+      intake.innerHTML = '<div class="card"><div class="card-head"><h2>קליטה ובקשות</h2><span class="badge orange">14 ממתינות</span></div>' +
+        '<div class="notice">שתי זרימות נפרדות תחת מסך אחד: קליטת חברים חדשים ובקשות שירות או סיוע.</div>' +
+        '<div class="intake-request-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0"><button class="action" data-pane="intake">קליטת חברים</button><button class="ghost" data-pane="requests">בקשות</button></div>' +
+        '<div class="intake-pane" data-pane-content="intake"><div class="treatment"><div><strong>דניאל כהן</strong><div class="small">הוגש לפני יומיים · קריית אונו · חסר מפגש קליטה</div></div><span class="badge orange">ממתין לפגישה</span></div><div class="treatment"><div><strong>אורי מזרחי</strong><div class="small">הוגש לפני ארבעה ימים · ירושלים · השלמת פרטים</div></div><span class="badge">בתהליך</span></div></div>' +
+        '<div class="intake-pane hidden" data-pane-content="requests"><div class="treatment"><div><strong>בקשת עדכון פרטים</strong><div class="small">שירה כהן · הוגשה היום · קריית אונו</div></div><button class="ghost">לבדיקה</button></div><div class="treatment"><div><strong>בקשת סיוע</strong><div class="small">אורי מזרחי · הוגשה אתמול · ירושלים</div></div><span class="badge orange">ממתינה</span></div></div></div>';
+      intake.querySelectorAll('[data-pane]').forEach((button) => {
+        button.onclick = () => {
+          const pane = button.dataset.pane;
+          intake.querySelectorAll('[data-pane]').forEach((b) => {
+            b.classList.toggle('action', b.dataset.pane === pane);
+            b.classList.toggle('ghost', b.dataset.pane !== pane);
+          });
+          intake.querySelectorAll('[data-pane-content]').forEach((content) => content.classList.toggle('hidden', content.dataset.paneContent !== pane));
+        };
+      });
+    }
+
+    const treatmentCard = document.querySelector('#staffTreatments .card');
+    const treatmentSwitch = document.querySelector('#staffTreatments .treatment-house-switch');
+    const treatmentTypes = document.querySelector('#staffTreatments .staff-treatment-types');
+    const treatmentCalendar = document.querySelector('#staffTreatments #treatmentCalendar');
+    if (treatmentSwitch) {
+      treatmentSwitch.querySelectorAll('button').forEach((button) => {
+        if (button.textContent.includes('כל הטיפולים')) button.remove();
+      });
+      treatmentSwitch.querySelector('.treatment-house-label')?.replaceChildren(document.createTextNode('בחרי בית'));
+    }
+    treatmentCalendar?.classList.add('hidden');
+    treatmentTypes?.classList.add('hidden');
+    if (treatmentCard && treatmentSwitch && typeof window.selectTreatmentHouse === 'function') {
+      const selectHouse = window.selectTreatmentHouse;
+      window.selectTreatmentHouse = function (house) {
+        selectHouse(house);
+        treatmentCalendar?.classList.remove('hidden');
+        treatmentTypes?.classList.remove('hidden');
+        const label = treatmentSwitch.querySelector('.treatment-house-label');
+        if (label) label.textContent = house;
+      };
+    }
+
+    const notifications = document.getElementById('staffNotifications');
+    if (notifications) {
+      const heroText = notifications.querySelector('.hero p');
+      if (heroText) heroText.textContent = 'מרכז אחד לתזכורות, שינויים בתורים, פרסום פעילויות ויוזמות, ואישור הודעות לחברי העמותה.';
+      const firstCard = notifications.querySelector('.layout .card');
+      if (firstCard && !firstCard.textContent.includes('פעילות חדשה פורסמה')) {
+        firstCard.insertAdjacentHTML('beforeend', '<div class="treatment"><div><strong>פעילות חדשה פורסמה</strong><div class="small">סדנת הורות · נשלחה לחברי ירושלים · היום</div></div><span class="badge green">נשלח</span></div>');
+      }
+    }
+  })();
+</script>
 </body>
 <script>
   // Keep the staff activities header focused on the user-facing actions.

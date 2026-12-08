@@ -269,5 +269,36 @@
   </style>`);
 })();
 </script>
+<script>
+/* Member directory simplification: house filter + summary + search; status is visual only. */
+(function(){
+  const card=document.querySelector('#staffMembers .card');
+  if(!card)return;
+  card.querySelectorAll('.member-filter-label,.member-status-filters').forEach(el=>el.remove());
+  const oldHouse=card.querySelector('.member-house-filter')||[...card.querySelectorAll('div')].find(el=>el.textContent.includes('כל הבתים')&&el.querySelectorAll('button').length>=3);
+  const rows=[...card.querySelectorAll('.member-row')];
+  if(!oldHouse||!rows.length)return;
+  oldHouse.classList.add('member-house-filter');
+  const summary=document.createElement('div');summary.className='member-directory-summary';summary.innerHTML='<div class="card metric"><div class="label">כלל החברים</div><div class="num">1,248</div><div class="hint">בשני בתי העמותה</div></div><div class="card metric"><div class="label">פעילים</div><div class="num">1,196</div><div class="hint">חברות וחברים פעילים</div></div><div class="card metric"><div class="label">בתהליך קליטה</div><div class="num">34</div><div class="hint">דורש השלמת פרטים</div></div><div class="card metric"><div class="label">לא פעילים</div><div class="num">18</div><div class="hint">מוצג בצבע אדום ברשימה</div></div>';
+  const search=document.createElement('div');search.className='member-directory-search';search.innerHTML='<label for="memberSearch">חיפוש חברים</label><input id="memberSearch" type="search" placeholder="חיפוש לפי שם או אימייל…" autocomplete="off"><span class="small" id="memberSearchCount">מוצגים כל החברים</span>';
+  oldHouse.insertAdjacentElement('afterend',summary);summary.insertAdjacentElement('afterend',search);
+  rows.forEach(row=>{
+    const text=row.textContent||'';let status='active',label='פעיל',color='green';
+    if(text.includes('לא פעיל')){status='inactive';label='לא פעיל';color='red'}
+    else if(text.includes('בתהליך קליטה')){status='intake';label='בתהליך קליטה';color='orange'}
+    row.dataset.status=status;
+    const meta=row.querySelector('.small');
+    if(meta){meta.innerHTML=meta.innerHTML.replace(/·\s*(פעיל|לא פעיל|בתהליך קליטה)\s*$/,'');const badge=document.createElement('span');badge.className='badge '+color;badge.textContent=label;badge.style.marginRight='6px';meta.appendChild(badge)}
+  });
+  let selectedHouse='all';
+  function apply(){const query=(document.getElementById('memberSearch')?.value||'').trim().toLowerCase();let visible=0;rows.forEach(row=>{const house=row.dataset.house||'';const matchesHouse=selectedHouse==='all'||house===selectedHouse;const matchesSearch=!query||(row.textContent||'').toLowerCase().includes(query);const show=matchesHouse&&matchesSearch;row.classList.toggle('hidden',!show);if(show)visible++});const count=document.getElementById('memberSearchCount');if(count)count.textContent=query?`מוצגים ${visible} חברים לחיפוש „${query}”`:selectedHouse==='all'?'מוצגים כל החברים':`מוצגים חברי ${selectedHouse}`;}
+  window.filterMembersHouse=function(house){selectedHouse=house;apply()};
+  window.filterMembers=function(house){selectedHouse=house;apply()};
+  oldHouse.querySelectorAll('button').forEach(btn=>{const label=btn.textContent.trim();btn.onclick=()=>window.filterMembersHouse(label==='כל הבתים'?'all':label)});
+  document.getElementById('memberSearch').addEventListener('input',apply);
+  document.head.insertAdjacentHTML('beforeend','<style>.member-directory-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.member-directory-summary .card{padding:14px}.member-directory-summary .num{font-size:24px}.member-directory-search{display:grid;gap:6px;margin:0 0 16px}.member-directory-search label{font-size:13px;font-weight:700;color:var(--navy)}.member-directory-search input{border:1px solid var(--line);border-radius:11px;padding:12px 14px;font:inherit;width:100%;background:#fff}@media(max-width:700px){.member-directory-summary{grid-template-columns:1fr 1fr}.member-directory-summary .card{padding:11px}.member-directory-summary .num{font-size:21px}}</style>');
+  apply();
+})();
+</script>
 </body>
 </html>

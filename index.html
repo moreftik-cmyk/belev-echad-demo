@@ -338,5 +338,31 @@
   document.head.insertAdjacentHTML('beforeend','<style>.treatment-type-filter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 16px}.treatment-filter-title{width:100%;font-size:12px;font-weight:700;color:var(--navy)}.treatment-type-filter button{padding:7px 11px;font-size:12px}@media(max-width:700px){.treatment-type-filter{gap:6px}.treatment-type-filter button{min-height:40px;padding:7px 9px}}</style>');
 })();
 </script>
+<script>
+/* Activities simplification + scrollable mobile navigation. */
+(function(){
+  function addTabs(container, member){
+    if(!container||container.querySelector('.activities-primary-tabs'))return;
+    const tabs=document.createElement('div');tabs.className='activities-primary-tabs';tabs.innerHTML='<button class="action" data-tab="activities">פעילויות</button><button class="ghost" data-tab="services">שירותים ובקשות</button>';
+    const anchor=container.querySelector('.hero');
+    if(anchor)anchor.appendChild(tabs);else container.insertBefore(tabs,container.firstChild);
+    const activityRows=member?[...container.querySelectorAll('.grid > .card')]:[...container.querySelectorAll('.activity-row')];
+    activityRows.forEach(row=>{
+      const text=row.textContent||'';row.dataset.primaryTab=(text.includes('שירות')||text.includes('סיוע')||text.includes('מלגות')||text.includes('בקשות'))?'services':'activities';
+    });
+    function select(tab){
+      tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('action',active);b.classList.toggle('ghost',!active)});
+      activityRows.forEach(row=>row.classList.toggle('hidden',row.dataset.primaryTab!==tab));
+      container.dataset.activePrimaryTab=tab;
+      const today=container.querySelector('.layout');if(today&&!member)today.classList.toggle('hidden',tab==='services');
+    }
+    tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.tab));
+    select('activities');
+  }
+  addTabs(document.getElementById('staffActivities'),false);
+  addTabs(document.getElementById('memberActivities'),true);
+  document.head.insertAdjacentHTML('beforeend','<style>.activities-primary-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.activities-primary-tabs button{border-radius:999px;padding:9px 16px}.activities-primary-tabs button.active{background:var(--teal);color:white}@media(max-width:700px){.activities-primary-tabs{width:100%}.activities-primary-tabs button{flex:1;min-height:44px}.side{overflow-y:auto;overflow-x:hidden;max-height:100dvh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.side .nav{padding-bottom:22px}}</style>');
+})();
+</script>
 </body>
 </html>

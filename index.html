@@ -348,7 +348,7 @@
     if(anchor)anchor.appendChild(tabs);else container.insertBefore(tabs,container.firstChild);
     const activityRows=member?[...container.querySelectorAll('.grid > .card')]:[...container.querySelectorAll('.activity-row')];
     activityRows.forEach(row=>{
-      const text=row.textContent||'';row.dataset.primaryTab=(text.includes('שירות')||text.includes('סיוע')||text.includes('מלגות')||text.includes('בקשות'))?'services':'activities';
+      const text=(row.querySelector('strong')?.textContent||row.querySelector('h2')?.textContent||'').trim();row.dataset.primaryTab=(text.includes('שירות')||text.includes('סיוע')||text.includes('מלגות')||text.includes('בקשות'))?'services':'activities';
     });
     function select(tab){
       tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('action',active);b.classList.toggle('ghost',!active)});

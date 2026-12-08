@@ -57,7 +57,7 @@
     </div>
     <div class="nav hidden" id="memberNav">
       <button class="active" onclick="showMember('home',this)">⌂ <span>בית</span></button>
-      <button onclick="showMember('activities',this)">✦ <span>פעילויות ושירותים</span></button>
+      <button onclick="showMember('activities',this)">✦ <span>פעילויות</span></button>
       <button onclick="showMember('treatments',this)">＋ <span>טיפולים</span></button>
       <button onclick="showMember('requests',this)">✓ <span>הבקשות שלי</span></button>
       <button onclick="showMember('history',this)">◷ <span>היסטוריה</span></button>
@@ -122,8 +122,8 @@
   const staffSections=['staffDashboard','staffMembers','staffTreatments','staffIntake','staffProfile','staffActivities'];
   const memberSections=['memberHome','memberActivities','memberTreatments','memberRequests','memberHistory'];
   function setMode(mode){document.getElementById('staffView').classList.toggle('hidden',mode!=='staff');document.getElementById('memberView').classList.toggle('hidden',mode!=='member');document.getElementById('staffNav').classList.toggle('hidden',mode!=='staff');document.getElementById('memberNav').classList.toggle('hidden',mode!=='member');document.getElementById('staffBtn').classList.toggle('active',mode==='staff');document.getElementById('memberBtn').classList.toggle('active',mode==='member');document.getElementById('pageTitle').textContent=mode==='staff'?'דשבורד צוות':'האזור האישי שלי';if(mode==='member')showMember('home');}
-  function showStaff(id,btn){setMode('staff');staffSections.forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('staff'+id[0].toUpperCase()+id.slice(1)).classList.remove('hidden');document.querySelectorAll('#staffNav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('pageTitle').textContent=id==='dashboard'?'דשבורד צוות':id==='members'?'חברי העמותה':id==='treatments'?'טיפולים ותורים':id==='intake'?'קליטה ובקשות':id==='activities'?'פעילויות ושירותים':'כרטיס חבר';}
-  function showMember(id,btn){memberSections.forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('member'+id[0].toUpperCase()+id.slice(1)).classList.remove('hidden');document.querySelectorAll('#memberNav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('pageTitle').textContent=id==='home'?'האזור האישי שלי':id==='activities'?'פעילויות ושירותים':id==='treatments'?'טיפולים':id==='requests'?'הבקשות שלי':'ההיסטוריה שלי';}
+  function showStaff(id,btn){setMode('staff');staffSections.forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('staff'+id[0].toUpperCase()+id.slice(1)).classList.remove('hidden');document.querySelectorAll('#staffNav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('pageTitle').textContent=id==='dashboard'?'דשבורד צוות':id==='members'?'חברי העמותה':id==='treatments'?'טיפולים ותורים':id==='intake'?'קליטה ובקשות':id==='activities'?'פעילויות':'כרטיס חבר';}
+  function showMember(id,btn){memberSections.forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById('member'+id[0].toUpperCase()+id.slice(1)).classList.remove('hidden');document.querySelectorAll('#memberNav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');document.getElementById('pageTitle').textContent=id==='home'?'האזור האישי שלי':id==='activities'?'פעילויות':id==='services'?'שירותים':id==='treatments'?'טיפולים':id==='requests'?'הבקשות שלי':'ההיסטוריה שלי';}
   function openProfile(name='דניאל כהן'){showStaff('profile');document.getElementById('profileName').textContent=name;document.getElementById('profileMeta').innerHTML='חבר עמותה · <strong>'+ (name==='אורי מזרחי'?'ירושלים':'קריית אונו') +'</strong> · סטטוס: פעיל';renderProfileTab('overview',document.querySelector('#staffProfile .tabs button'));}
   function filterMembers(house){document.querySelectorAll('.member-row').forEach(row=>row.classList.toggle('hidden',house!=='all'&&row.dataset.house!==house));}
   function filterByHouse(className,house){document.querySelectorAll('.'+className).forEach(row=>row.classList.toggle('hidden',house!=='all'&&row.dataset.house!==house&&row.dataset.type!==house));}
@@ -225,7 +225,7 @@
     ['team','צוות והרשאות','♙','ניהול משתמשות, תפקידים והרשאות מידע'],
     ['attendance','נוכחות ומעקבים','✓','נוכחות, ביטולים ואי־הגעות בטיפולים ובפעילויות'],
     ['tasks','משימות ומעקבים','☑','מעקב אחר פעולות פתוחות ואחריות הצוות'],
-    ['documents','מסמכים וטפסים','▤','מסמכים, אישורים וטפסי קליטה'],
+    ['documents','מרכז מסמכים ואישורים','▤','מרכז בקרה למסמכים, אישורים וטפסי קליטה'],
     ['notifications','התראות והודעות','◌','תזכורות, שינויים והודעות מרוכזות'],
     ['settings','הגדרות מערכת','⚙','בתי העמותה, סוגים, מכסות וסטטוסים']
   ];

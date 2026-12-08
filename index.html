@@ -243,6 +243,10 @@
     notifications:`<div class="hero"><h2>התראות והודעות</h2><p>מרכז אחד לתזכורות, שינויים בתורים, אישורים והודעות לצוות ולחברי העמותה.</p></div><div class="grid">${card('לא נקראו','8','3 דחופות','orange')}${card('נשלחו היום','34','WhatsApp ואימייל')}${card('תזכורות פעילות','12','טיפולים ופעילויות')}${card('קבוצות יעד','4','לפי בית וסוג')}</div><div class="layout"><div class="card"><div class="card-head"><h2>התראות אחרונות</h2>${action('סימון הכול כנקרא')}</div>${row('אי־הגעה דורשת שיחה','שירה כהן · לפני 20 דקות','חדש','orange')}${row('טיפול אושר','דניאל כהן · לפני שעה','נקרא','green')}${row('בקשת פעילות חוץ','3 חברים · היום','חדש','orange')}</div><div class="card"><div class="card-head"><h2>שליחה מרוכזת</h2><span class="badge">סימולציה</span></div><p class="small">בחירת קהל, ערוץ ותוכן. השליחה בדמו אינה מחוברת לשירות חיצוני.</p><div style="display:grid;gap:8px;margin-top:12px"><button class="action" onclick="showDemoModal('שליחה מרוכזת','<div class=\'notice\'>הודעת הדמו מוכנה לשליחה לפי בית או לכל החברים.</div>')">＋ יצירת הודעה</button>${action('תבניות הודעה')}</div></div></div>`,
     settings:`<div class="hero"><h2>הגדרות מערכת</h2><p>הגדרות התוכן והמבנה של העמותה. הרשאות שינוי ייקבעו לפי תפקיד.</p></div><div class="grid">${card('בתי העמותה','2','קריית אונו וירושלים')}${card('סוגי טיפולים','7','3 קטגוריות')}${card('פעילויות פעילות','18','קבועות, משותפות וחוץ')}${card('סטטוסים','12','תורים, בקשות ומסמכים')}</div><div class="card"><div class="card-head"><h2>הגדרות ניהול</h2><span class="badge">ניהול מערכת</span></div>${row('בתי העמותה','כתובות, אנשי קשר, שעות פעילות ומיקומים','2 מוגדרים','green')}${row('סוגי טיפולים ומטפלות','קטגוריות, משכים, חדרים וספקים','7 מוגדרים','green')}${row('פעילויות ומכסות','סוגי פעילות, הרשמה, אישור ונוכחות','18 מוגדרות','green')}${row('סטטוסים ותבניות','בקשות, הודעות, מסמכים ותהליכי אישור','12 מוגדרים','green')}</div>`
   };
+  const extensionsLabel=document.createElement('div');
+  extensionsLabel.className='nav-section-label';
+  extensionsLabel.textContent='ניהול העמותה — הרחבות שלנו';
+  staffNav.appendChild(extensionsLabel);
   newModules.forEach(([id,label,icon,desc])=>{
     const b=document.createElement('button');b.dataset.module=id;b.innerHTML=`${icon} <span>${label}</span>`;b.onclick=()=>window.showStaff(id,b);staffNav.appendChild(b);
     const section=document.createElement('div');section.id='staff'+id[0].toUpperCase()+id.slice(1);section.className='hidden';section.innerHTML=moduleMarkup[id];staffView.appendChild(section);
@@ -262,6 +266,7 @@
   const bottom=document.createElement('nav');bottom.id='mobileBottomNav';bottom.className='mobile-bottom-nav';bottom.innerHTML=`<button onclick="showStaff('dashboard')">⌂<span>בית</span></button><button onclick="showStaff('members')">◉<span>חברים</span></button><button onclick="showStaff('treatments')">＋<span>טיפולים</span></button><button onclick="showStaff('activities')">✦<span>פעילויות</span></button><button onclick="document.body.classList.toggle('mobile-menu-open')">☰<span>עוד</span></button>`;document.body.appendChild(bottom);
   document.head.insertAdjacentHTML('beforeend',`<style>
   .mobile-menu-toggle,.mobile-bottom-nav{display:none}
+  .nav-section-label{margin:14px 10px 5px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted);line-height:1.35}
   .staff-module-note{font-size:12px;color:var(--muted)}
   @media(max-width:700px){
     body{overflow-x:hidden;padding-bottom:72px}.shell{display:block;min-height:100vh}.side{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(290px,86vw);padding:22px 16px;box-shadow:-12px 0 30px #173a6530;transform:translateX(110%);transition:transform .2s ease}.mobile-menu-open .side{transform:translateX(0)}.brand span,.nav button span,.side-note{display:inline}.nav button{text-align:right}.main{padding:14px 12px 28px;max-width:none}.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 12px;margin-bottom:12px;flex-direction:row;align-items:center}.title{font-size:22px}.eyebrow{font-size:10px}.switch{width:auto;max-width:48%;font-size:12px}.switch button{padding:8px 10px}.mobile-menu-toggle{display:block;background:var(--teal);color:white;border-radius:10px;padding:9px 11px;font-size:12px;white-space:nowrap}.mobile-bottom-nav{display:flex;position:fixed;z-index:35;right:8px;left:8px;bottom:8px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 28px #173a6526;justify-content:space-around;padding:6px}.mobile-bottom-nav button{background:transparent;color:var(--navy);display:grid;place-items:center;gap:2px;font-size:18px;padding:4px 8px;min-width:44px}.mobile-bottom-nav button span{font-size:10px}.grid{grid-template-columns:1fr!important;gap:10px}.layout{grid-template-columns:1fr!important;gap:12px}.card{padding:14px;border-radius:15px}.card-head,.workspace-head{align-items:flex-start;flex-wrap:wrap;gap:8px}.profile{align-items:flex-start;flex-wrap:wrap}.profile .badge{margin-right:0!important}.tabs{overflow-x:auto;white-space:nowrap;margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}.tabs button{min-height:44px}.treatment{align-items:flex-start;gap:10px;flex-wrap:wrap}.treatment>span{margin-right:auto}.hero{padding:16px}.hero h2{font-size:20px}.calendar-grid{max-width:100%;overflow-x:auto!important;-webkit-overflow-scrolling:touch}.calendar-day{flex-basis:172px!important;min-width:172px!important}.workspace-type-switch,.workspace-treatment-switch{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.workspace-type-switch button,.workspace-treatment-switch button{white-space:nowrap;min-height:44px}.action,.ghost{min-height:42px}.notice{font-size:12px}.row{gap:8px;align-items:flex-start}.person{min-width:0}.person>div:last-child{min-width:0;overflow-wrap:anywhere}
@@ -493,7 +498,7 @@
       }
     }
 
-    // Staff planning/vision hub: requirements, what is already demonstrated, and optional vision.
+    // Staff planning/vision hub: future capabilities only.
     const staffView = document.getElementById('staffView');
     const staffNav = document.getElementById('staffNav');
     if (staffView && staffNav && !document.getElementById('staffPlanning')) {
@@ -501,32 +506,8 @@
       planning.id = 'staffPlanning';
       planning.className = 'hidden';
       planning.innerHTML = `
-        <div class="hero"><h2>תכנון והמשך הדרך</h2><p>מפת המערכת: מה הגיע מהאפיון, מה כבר הודגם בדמו, ואילו הרחבות אפשר לפתח בהמשך.</p></div>
-        <div class="card planning-block"><div class="card-head"><h2>דרישות העמותה — להשלמה ולדיוק</h2><span class="badge orange">תוכן לפגישת ה־MVP</span></div>
-          <div class="planning-grid">
-            <button class="planning-item" onclick="showDemoModal('קטלוג שירותים ובקשות','<p>החבר יוכל לצפות בשירותים, לראות תנאים ולהגיש בקשה. בפגישה נגדיר אילו שירותים קיימים ומה נדרש לכל אחד.</p>')"><b>קטלוג שירותים</b><span>בחירה והגשת בקשה מצד החבר</span></button>
-            <button class="planning-item" onclick="showDemoModal('כרטיס חבר מלא','<p>כרטיס אחד שמרכז פרטים, טיפולים, תורים, פעילויות, שירותים, בקשות ומסמכים.</p>')"><b>כרטיס חבר</b><span>מרכז העבודה סביב החבר</span></button>
-            <button class="planning-item" onclick="showDemoModal('כרטיס פעילות מלא','<p>פעילות תכלול פרטים, מיקום, מכסה, משתתפים, הרשמות, נוכחות, מסמכים ופרסום.</p>')"><b>כרטיס פעילות</b><span>ישות מלאה ולא רק קטגוריה</span></button>
-            <button class="planning-item" onclick="showDemoModal('טיפולים ותורים','<p>היומן יאפשר לראות מטפל, זמינות, סטטוס תור, ביטול או אי־הגעה, וקישור לכרטיס החבר.</p>')"><b>טיפולים ותורים</b><span>מטפל, זמינות וסטטוס</span></button>
-            <button class="planning-item" onclick="showDemoModal('מסמכים בהקשר הנכון','<p>מסמכי חבר יישמרו בכרטיס החבר ומסמכי פעילות תחת הפעילות. מרכז המסמכים ישמש לבקרה וחיפוש.</p>')"><b>מסמכים</b><span>שמירה לפי הקשר ובקרה מרכזית</span></button>
-            <button class="planning-item" onclick="showDemoModal('הרשאות מפורטות','<p>בדמו מוצגים תפקידים. בפגישת ה־MVP נגדיר מי רואה מידע אישי, רפואי, תפעולי וכספי.</p>')"><b>הרשאות</b><span>דיוק לפי תפקיד ובית</span></button>
-          </div>
-        </div>
-        <div class="card planning-block"><div class="card-head"><h2>כבר קיים בדמו</h2><span class="badge green">הדגמה עם נתוני Mock</span></div>
-          <div class="planning-grid">
-            <button class="planning-item" onclick="showStaff('finance')"><b>כספים ותקציב</b><span>תקציב, הוצאות ומלגות</span></button>
-            <button class="planning-item" onclick="showStaff('reports')"><b>דוחות ונתונים</b><span>תמונת מצב, נוכחות ובקשות</span></button>
-            <button class="planning-item" onclick="showStaff('attendance')"><b>נוכחות ומעקבים</b><span>ביצוע, ביטולים ואי־הגעות</span></button>
-            <button class="planning-item" onclick="showStaff('team')"><b>צוות ותפקידים</b><span>המחשת גישה לפי תפקיד</span></button>
-            <button class="planning-item" onclick="showStaff('documents')"><b>מרכז מסמכים</b><span>חוסרים, תוקף ואישורים</span></button>
-            <button class="planning-item" onclick="showStaff('notifications')"><b>התראות והודעות</b><span>הפצת פעילויות ומעקב שליחה</span></button>
-            <button class="planning-item" onclick="showStaff('tasks')"><b>משימות ומעקבים</b><span>אחריות ודדליינים</span></button>
-            <button class="planning-item" onclick="showDemoModal('תובנות מערכת','<p>בדמו מוצגות תובנות ראשוניות על עומסים, נוכחות, ביקוש ומסמכים חסרים. במערכת מלאה הן יתבססו על נתונים חיים.</p>')"><b>תובנות מערכת</b><span>שכבת ניהול וקבלת החלטות</span></button>
-            <button class="planning-item" onclick="showDemoModal('תקשורת עם חברים','<p>בדמו קיימות פעולות WhatsApp, אימייל ושליחה מרוכזת. זה מאפשר להמחיש את הזרימה לפני חיבור לשירותים אמיתיים.</p>')"><b>WhatsApp ואימייל</b><span>פעולות שליחה בסימולציה</span></button>
-            <button class="planning-item" onclick="showDemoModal('התאמת מובייל','<p>התפריט, היומן והכרטיסים מותאמים למסך קטן, כולל גלילה בתפריט וביומן.</p>')"><b>התאמת מובייל</b><span>גישה לכל המסכים גם בטלפון</span></button>
-          </div>
-        </div>
-        <div class="card planning-block"><div class="card-head"><h2>חזון והרחבות שאפשר לפתח</h2><span class="badge">לבחינה בהמשך</span></div>
+        <div class="hero"><h2>תכנון והמשך הדרך</h2><p>חזון היכולות העתידיות שאפשר לפתח מעבר למה שכבר קיים בדמו.</p></div>
+        <div class="card planning-block"><div class="card-head"><h2>חזון והרחבות שאפשר לפתח</h2><span class="badge">יכולות עתידיות</span></div>
           <div class="planning-grid">
             <button class="planning-item" onclick="showDemoModal('ניתוח מגמות מתקדם','<p>השוואת עומסים, נוכחות וביקוש לאורך זמן כדי לזהות שינויי מגמה ולתכנן משאבים.</p>')"><b>ניתוח מגמות</b><span>הבנת שינוי לאורך זמן</span></button>
             <button class="planning-item" onclick="showDemoModal('התראות חכמות','<p>התראות יזומות על ירידה בנוכחות, מסמך שפג תוקף או בקשה שמתעכבת מעבר לזמן שהוגדר.</p>')"><b>התראות חכמות</b><span>זיהוי מצבים שדורשים פעולה</span></button>
@@ -539,6 +520,10 @@
       button.dataset.module = 'planning';
       button.innerHTML = '◎ <span>תכנון והמשך הדרך</span>';
       button.onclick = () => window.showStaff('planning', button);
+      const visionLabel = document.createElement('div');
+      visionLabel.className = 'nav-section-label';
+      visionLabel.textContent = 'חזון עתידי';
+      staffNav.appendChild(visionLabel);
       staffNav.appendChild(button);
       const previousShowStaff = window.showStaff;
       window.showStaff = function (id, btn) {

@@ -365,4 +365,10 @@
 })();
 </script>
 </body>
+<script>
+  // Keep the staff activities header focused on the user-facing actions.
+  document.querySelectorAll('#staffActivities .card-head .badge').forEach((badge) => {
+    if (badge.textContent.trim() === 'ניהול תוכן') badge.remove();
+  });
+</script>
 </html>

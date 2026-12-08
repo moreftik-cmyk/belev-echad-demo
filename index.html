@@ -609,4 +609,78 @@
     document.head.insertAdjacentHTML('beforeend', '<style>.planning-block{margin-top:16px}.planning-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.planning-item{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:right;display:grid;gap:6px;color:var(--navy);cursor:pointer;font:inherit}.planning-item:hover{border-color:var(--teal);box-shadow:0 5px 16px #173a6514}.planning-item span{font-size:12px;color:var(--muted)}@media(max-width:700px){.planning-grid{grid-template-columns:1fr}.planning-item{min-height:74px}}</style>');
   })();
 </script>
+<script>
+  // Meeting demo tracks: three guided, deterministic mock flows for client validation.
+  (function () {
+    const sim = { intake: {}, appointment: {}, service: {} };
+    const modalBody = (title, body) => window.showDemoModal(title, body);
+    const button = (label, action, cls = 'action') => `<button class="${cls}" onclick="${action}">${label}</button>`;
+    const safe = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    window.startMeetingSimulation = function (flow) {
+      if (flow === 'intake') {
+        sim.intake = {};
+        modalBody('סימולציה 1 · קליטת חברה חדשה', '<div class="notice">נלווה חברה חדשה מהרישום ועד פתיחת כרטיס חברה, כולל בית, פרטים ומסמכים.</div><p class="small">שלב 1 מתוך 4 · בחירת בית</p><div class="sim-choice-grid">' + button('קריית אונו', "simIntakeHouse('קריית אונו')") + button('ירושלים', "simIntakeHouse('ירושלים')") + '</div>');
+      } else if (flow === 'appointment') {
+        sim.appointment = {};
+        modalBody('סימולציה 2 · קביעת טיפול או בקשת תור', '<div class="notice">נבחר בית, סוג טיפול, טיפול ספציפי וזמינות — עד לקבלת סטטוס תור.</div><p class="small">שלב 1 מתוך 4 · בחירת בית</p><div class="sim-choice-grid">' + button('קריית אונו', "simAppointmentHouse('קריית אונו')") + button('ירושלים', "simAppointmentHouse('ירושלים')") + '</div>');
+      } else if (flow === 'service') {
+        sim.service = {};
+        modalBody('סימולציה 3 · שירות והגשת בקשה', '<div class="notice">נבחר שירות מצד החברה ונעביר את הבקשה לצוות עם סטטוס ברור.</div><p class="small">שלב 1 מתוך 3 · בחירת שירות</p><div class="sim-choice-grid">' + button('סיוע שיקומי', "simServiceChoose('סיוע שיקומי')") + button('מלגה', "simServiceChoose('מלגה')") + button('ציוד או סיוע אישי', "simServiceChoose('ציוד או סיוע אישי')") + '</div>');
+      }
+    };
+
+    window.simIntakeHouse = function (house) {
+      sim.intake.house = house;
+      modalBody('סימולציה 1 · קליטת חברה חדשה', '<div class="sim-progress">✓ בית נבחר: ' + safe(house) + '</div><p class="small">שלב 2 מתוך 4 · פרטי החברה</p><div class="sim-form"><label>שם מלא<input id="simIntakeName" value="נועה לוי"></label><label>טלפון<input id="simIntakePhone" value="050-5551234"></label><label>אימייל<input id="simIntakeEmail" value="noa@example.com"></label></div>' + button('שמירת פרטים והמשך', 'simIntakeDetails()'));
+    };
+    window.simIntakeDetails = function () {
+      sim.intake.name = document.getElementById('simIntakeName')?.value || 'נועה לוי';
+      sim.intake.phone = document.getElementById('simIntakePhone')?.value || '050-5551234';
+      modalBody('סימולציה 1 · קליטת חברה חדשה', '<div class="sim-progress">✓ ' + safe(sim.intake.name) + ' · ' + safe(sim.intake.house) + '</div><p class="small">שלב 3 מתוך 4 · מסמכי קליטה</p><div class="sim-checklist"><div>✓ טופס פרטים אישיים <span class="badge green">התקבל</span></div><div>✓ אישור הסכמה <span class="badge green">התקבל</span></div><div>! אישור זכאות <span class="badge orange">חסר</span></div></div>' + button('פתיחת כרטיס והשלמת קליטה', 'simIntakeComplete()'));
+    };
+    window.simIntakeComplete = function () {
+      modalBody('סימולציה 1 · הושלמה', '<div class="notice">נפתחה קליטה חדשה ונוצר כרטיס חברה.</div><div class="sim-result"><strong>' + safe(sim.intake.name || 'נועה לוי') + '</strong><span>בית ' + safe(sim.intake.house || 'קריית אונו') + ' · סטטוס: בתהליך קליטה</span><span>מסמך חסר: אישור זכאות · אחראית: רכזת הקליטה</span></div><p class="small">בפגישה אפשר לעצור כאן ולשאול אילו מסמכים, שלבים ואישורים נדרשים בפועל.</p>' + button('מעבר למסך קליטה ובקשות', "closeDemoModal();showStaff('intake')", 'ghost'));
+    };
+
+    window.simAppointmentHouse = function (house) {
+      sim.appointment.house = house;
+      modalBody('סימולציה 2 · קביעת טיפול או בקשת תור', '<div class="sim-progress">✓ בית נבחר: ' + safe(house) + '</div><p class="small">שלב 2 מתוך 4 · סוג טיפול</p><div class="sim-choice-grid">' + button('טיפולים פיזיים', "simAppointmentType('פיזיים')") + button('טיפולים רגשיים', "simAppointmentType('רגשיים')") + button('טיפולים משלימים', "simAppointmentType('משלימים')") + '</div>');
+    };
+    window.simAppointmentType = function (type) {
+      sim.appointment.type = type;
+      const options = type === 'פיזיים' ? ['פיזיותרפיה', 'הידרותרפיה'] : type === 'רגשיים' ? ['טיפול רגשי פרטני', 'קבוצת תמיכה'] : ['עיסוי רפואי', 'דיקור'];
+      modalBody('סימולציה 2 · קביעת טיפול או בקשת תור', '<div class="sim-progress">✓ ' + safe(sim.appointment.house) + ' · ' + safe(type) + '</div><p class="small">שלב 3 מתוך 4 · טיפול ספציפי וזמינות</p><div class="sim-choice-grid">' + options.map((name) => button(name, "simAppointmentTreatment('" + name + "')", 'ghost')).join('') + '</div>');
+    };
+    window.simAppointmentTreatment = function (name) {
+      sim.appointment.treatment = name;
+      modalBody('סימולציה 2 · קביעת טיפול או בקשת תור', '<div class="sim-progress">✓ ' + safe(name) + ' · ' + safe(sim.appointment.house) + '</div><p class="small">שלב 4 מתוך 4 · בחירת מועד</p><div class="sim-slot"><strong>יום ראשון · 13.12 · 10:30</strong><span>מטפלת: תמר לוי · חדר 2 · 45 דקות</span><span class="badge green">זמין</span></div>' + button('קביעת התור', 'simAppointmentComplete()') + ' ' + button('בקשת תור מהצוות', 'simAppointmentRequest()', 'ghost'));
+    };
+    window.simAppointmentComplete = function () {
+      modalBody('סימולציה 2 · הושלמה', '<div class="notice">התור נקבע בהצלחה בדמו.</div><div class="sim-result"><strong>' + safe(sim.appointment.treatment) + '</strong><span>' + safe(sim.appointment.house) + ' · 13.12 · 10:30</span><span>מטפלת: תמר לוי · סטטוס: מאושר</span></div>' + button('חזרה לטיפולים ותורים', "closeDemoModal();showStaff('treatments')", 'ghost'));
+    };
+    window.simAppointmentRequest = function () {
+      modalBody('סימולציה 2 · הושלמה', '<div class="notice">בקשת התור נשלחה לצוות בדמו.</div><div class="sim-result"><strong>' + safe(sim.appointment.treatment) + '</strong><span>' + safe(sim.appointment.house) + ' · העדפה: ראשון 13.12 · 10:30</span><span>סטטוס: ממתינה לאישור הצוות</span></div>' + button('מעבר לבקשות שלי', "closeDemoModal();showMember('requests')", 'ghost'));
+    };
+
+    window.simServiceChoose = function (service) {
+      sim.service.service = service;
+      modalBody('סימולציה 3 · שירות והגשת בקשה', '<div class="sim-progress">✓ שירות נבחר: ' + safe(service) + '</div><p class="small">שלב 2 מתוך 3 · תנאים ופרטי הבקשה</p><div class="sim-result"><span>השירות דורש בדיקת התאמה של הצוות.</span><span>ניתן לצרף מסמך רלוונטי לפי הצורך.</span><span>הבקשה תופיע במסך „הבקשות שלי”.</span></div><label class="sim-textarea">הערה לבקשה<textarea id="simServiceNote">אשמח לבדוק את הזכאות ואת השלבים הבאים.</textarea></label>' + button('שליחת הבקשה', 'simServiceComplete()'));
+    };
+    window.simServiceComplete = function () {
+      modalBody('סימולציה 3 · הושלמה', '<div class="notice">הבקשה נשלחה לצוות ונפתחה למעקב.</div><div class="sim-result"><strong>' + safe(sim.service.service) + '</strong><span>הוגשה עכשיו · בית קריית אונו</span><span>סטטוס: ממתינה לבדיקה</span><span>השלב הבא: הצוות בודק התאמה ומסמכים</span></div>' + button('מעבר לבקשות שלי', "closeDemoModal();showMember('requests')", 'ghost'));
+    };
+
+    const dashboard = document.getElementById('staffDashboard');
+    if (dashboard && !document.getElementById('meetingSimulations')) {
+      const hero = dashboard.querySelector('.home-hero');
+      const card = document.createElement('div');
+      card.id = 'meetingSimulations';
+      card.className = 'card meeting-simulations';
+      card.innerHTML = '<div class="card-head"><div><h2>מסלולי סימולציה לפגישה</h2><p class="small">שלוש זרימות מרכזיות מתוך אפיון העמותה — אפשר לבדוק אחת־אחת.</p></div><span class="badge">דמו בלבד</span></div><div class="sim-track-grid">' + button('1 · קליטת חברה חדשה', "startMeetingSimulation('intake')") + button('2 · קביעת טיפול או בקשת תור', "startMeetingSimulation('appointment')", 'ghost') + button('3 · שירות והגשת בקשה', "startMeetingSimulation('service')", 'ghost') + '</div>';
+      hero?.insertAdjacentElement('afterend', card);
+    }
+    document.head.insertAdjacentHTML('beforeend', '<style>.meeting-simulations{margin:18px 0}.sim-track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.sim-choice-grid{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.sim-form{display:grid;gap:10px;margin:14px 0}.sim-form label,.sim-textarea{display:grid;gap:5px;font-weight:700;font-size:13px}.sim-form input,.sim-textarea textarea{border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.sim-textarea{margin:14px 0}.sim-textarea textarea{min-height:70px;resize:vertical}.sim-progress{background:#eef6ff;border-radius:10px;padding:10px;margin-bottom:12px;color:var(--navy);font-weight:700}.sim-checklist,.sim-result,.sim-slot{display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}.sim-checklist div,.sim-result span,.sim-slot span{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.sim-slot{background:#f4fbfa}.sim-track-grid button{min-height:54px}@media(max-width:700px){.sim-track-grid{grid-template-columns:1fr}.meeting-simulations .card-head{align-items:flex-start}}</style>');
+  })();
+</script>
 </html>

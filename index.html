@@ -474,4 +474,154 @@
     if (badge.textContent.trim() === 'ניהול תוכן') badge.remove();
   });
 </script>
+<script>
+  // Approved product-review follow-up: planning/vision hub and contextual member services.
+  (function () {
+    const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const modal = (title, body) => window.showDemoModal(title, body);
+
+    // Keep the document area as a control/search center, not a second storage location.
+    const documents = document.getElementById('staffDocuments');
+    if (documents) {
+      documents.querySelector('.hero h2').textContent = 'מרכז מסמכים ואישורים';
+      documents.querySelector('.hero p').textContent = 'מרכז בקרה וחיפוש: המסמכים נשמרים בכרטיס החבר או בכרטיס הפעילות, וכאן עוקבים אחר חוסרים, תוקף ואישורים.';
+      const cardHead = documents.querySelector('.card-head h2');
+      if (cardHead) cardHead.textContent = 'דורש טיפול או אישור';
+      const note = documents.querySelector('.card:last-child');
+      if (note && !note.querySelector('.document-context-note')) {
+        note.insertAdjacentHTML('beforeend', '<div class="notice document-context-note" style="margin-top:14px">גישה עיקרית: מתוך כרטיס החבר או הפעילות. ניתן לחפש כאן לפי חבר, בית, פעילות או סוג מסמך.</div>');
+      }
+    }
+
+    // Staff planning/vision hub: requirements, what is already demonstrated, and optional vision.
+    const staffView = document.getElementById('staffView');
+    const staffNav = document.getElementById('staffNav');
+    if (staffView && staffNav && !document.getElementById('staffPlanning')) {
+      const planning = document.createElement('div');
+      planning.id = 'staffPlanning';
+      planning.className = 'hidden';
+      planning.innerHTML = `
+        <div class="hero"><h2>תכנון והמשך הדרך</h2><p>מפת המערכת: מה הגיע מהאפיון, מה כבר הודגם בדמו, ואילו הרחבות אפשר לפתח בהמשך.</p></div>
+        <div class="card planning-block"><div class="card-head"><h2>דרישות העמותה — להשלמה ולדיוק</h2><span class="badge orange">תוכן לפגישת ה־MVP</span></div>
+          <div class="planning-grid">
+            <button class="planning-item" onclick="showDemoModal('קטלוג שירותים ובקשות','<p>החבר יוכל לצפות בשירותים, לראות תנאים ולהגיש בקשה. בפגישה נגדיר אילו שירותים קיימים ומה נדרש לכל אחד.</p>')"><b>קטלוג שירותים</b><span>בחירה והגשת בקשה מצד החבר</span></button>
+            <button class="planning-item" onclick="showDemoModal('כרטיס חבר מלא','<p>כרטיס אחד שמרכז פרטים, טיפולים, תורים, פעילויות, שירותים, בקשות ומסמכים.</p>')"><b>כרטיס חבר</b><span>מרכז העבודה סביב החבר</span></button>
+            <button class="planning-item" onclick="showDemoModal('כרטיס פעילות מלא','<p>פעילות תכלול פרטים, מיקום, מכסה, משתתפים, הרשמות, נוכחות, מסמכים ופרסום.</p>')"><b>כרטיס פעילות</b><span>ישות מלאה ולא רק קטגוריה</span></button>
+            <button class="planning-item" onclick="showDemoModal('טיפולים ותורים','<p>היומן יאפשר לראות מטפל, זמינות, סטטוס תור, ביטול או אי־הגעה, וקישור לכרטיס החבר.</p>')"><b>טיפולים ותורים</b><span>מטפל, זמינות וסטטוס</span></button>
+            <button class="planning-item" onclick="showDemoModal('מסמכים בהקשר הנכון','<p>מסמכי חבר יישמרו בכרטיס החבר ומסמכי פעילות תחת הפעילות. מרכז המסמכים ישמש לבקרה וחיפוש.</p>')"><b>מסמכים</b><span>שמירה לפי הקשר ובקרה מרכזית</span></button>
+            <button class="planning-item" onclick="showDemoModal('הרשאות מפורטות','<p>בדמו מוצגים תפקידים. בפגישת ה־MVP נגדיר מי רואה מידע אישי, רפואי, תפעולי וכספי.</p>')"><b>הרשאות</b><span>דיוק לפי תפקיד ובית</span></button>
+          </div>
+        </div>
+        <div class="card planning-block"><div class="card-head"><h2>כבר קיים בדמו</h2><span class="badge green">הדגמה עם נתוני Mock</span></div>
+          <div class="planning-grid">
+            <button class="planning-item" onclick="showStaff('finance')"><b>כספים ותקציב</b><span>תקציב, הוצאות ומלגות</span></button>
+            <button class="planning-item" onclick="showStaff('reports')"><b>דוחות ונתונים</b><span>תמונת מצב, נוכחות ובקשות</span></button>
+            <button class="planning-item" onclick="showStaff('attendance')"><b>נוכחות ומעקבים</b><span>ביצוע, ביטולים ואי־הגעות</span></button>
+            <button class="planning-item" onclick="showStaff('team')"><b>צוות ותפקידים</b><span>המחשת גישה לפי תפקיד</span></button>
+            <button class="planning-item" onclick="showStaff('documents')"><b>מרכז מסמכים</b><span>חוסרים, תוקף ואישורים</span></button>
+            <button class="planning-item" onclick="showStaff('notifications')"><b>התראות והודעות</b><span>הפצת פעילויות ומעקב שליחה</span></button>
+            <button class="planning-item" onclick="showStaff('tasks')"><b>משימות ומעקבים</b><span>אחריות ודדליינים</span></button>
+            <button class="planning-item" onclick="showDemoModal('תובנות מערכת','<p>בדמו מוצגות תובנות ראשוניות על עומסים, נוכחות, ביקוש ומסמכים חסרים. במערכת מלאה הן יתבססו על נתונים חיים.</p>')"><b>תובנות מערכת</b><span>שכבת ניהול וקבלת החלטות</span></button>
+            <button class="planning-item" onclick="showDemoModal('תקשורת עם חברים','<p>בדמו קיימות פעולות WhatsApp, אימייל ושליחה מרוכזת. זה מאפשר להמחיש את הזרימה לפני חיבור לשירותים אמיתיים.</p>')"><b>WhatsApp ואימייל</b><span>פעולות שליחה בסימולציה</span></button>
+            <button class="planning-item" onclick="showDemoModal('התאמת מובייל','<p>התפריט, היומן והכרטיסים מותאמים למסך קטן, כולל גלילה בתפריט וביומן.</p>')"><b>התאמת מובייל</b><span>גישה לכל המסכים גם בטלפון</span></button>
+          </div>
+        </div>
+        <div class="card planning-block"><div class="card-head"><h2>חזון והרחבות שאפשר לפתח</h2><span class="badge">לבחינה בהמשך</span></div>
+          <div class="planning-grid">
+            <button class="planning-item" onclick="showDemoModal('ניתוח מגמות מתקדם','<p>השוואת עומסים, נוכחות וביקוש לאורך זמן כדי לזהות שינויי מגמה ולתכנן משאבים.</p>')"><b>ניתוח מגמות</b><span>הבנת שינוי לאורך זמן</span></button>
+            <button class="planning-item" onclick="showDemoModal('התראות חכמות','<p>התראות יזומות על ירידה בנוכחות, מסמך שפג תוקף או בקשה שמתעכבת מעבר לזמן שהוגדר.</p>')"><b>התראות חכמות</b><span>זיהוי מצבים שדורשים פעולה</span></button>
+            <button class="planning-item" onclick="showDemoModal('אוטומציות','<p>יצירת משימות, תזכורות והודעות באופן אוטומטי בעקבות הרשמה, שינוי תור או אישור בקשה.</p>')"><b>אוטומציות</b><span>פחות עבודה ידנית לצוות</span></button>
+            <button class="planning-item" onclick="showDemoModal('חיבורים חיצוניים','<p>חיבור ליומן חיצוני, WhatsApp, אימייל וייצוא דוחות לפי סדרי העדיפויות שייקבעו לאחר אישור ה־MVP.</p>')"><b>חיבורים ואינטגרציות</b><span>הרחבת המערכת סביב העבודה הקיימת</span></button>
+          </div>
+        </div>`;
+      staffView.appendChild(planning);
+      const button = document.createElement('button');
+      button.dataset.module = 'planning';
+      button.innerHTML = '◎ <span>תכנון והמשך הדרך</span>';
+      button.onclick = () => window.showStaff('planning', button);
+      staffNav.appendChild(button);
+      const previousShowStaff = window.showStaff;
+      window.showStaff = function (id, btn) {
+        if (id !== 'planning') return previousShowStaff(id, btn);
+        if (typeof setMode === 'function') setMode('staff');
+        document.querySelectorAll('#staffView > div').forEach((section) => section.classList.add('hidden'));
+        planning.classList.remove('hidden');
+        document.querySelectorAll('#staffNav button').forEach((item) => item.classList.remove('active'));
+        (btn || button).classList.add('active');
+        document.getElementById('pageTitle').textContent = 'תכנון והמשך הדרך';
+        document.body.classList.remove('mobile-menu-open');
+      };
+    }
+
+    // Services are a separate member experience, not a card mixed into activities.
+    const memberView = document.getElementById('memberView');
+    const memberNav = document.getElementById('memberNav');
+    if (memberView && memberNav && !document.getElementById('memberServices')) {
+      const services = document.createElement('div');
+      services.id = 'memberServices';
+      services.className = 'hidden';
+      services.innerHTML = `<div class="hero"><h2>שירותים</h2><p>קטלוג שירותים רלוונטיים עבורך. בחרי שירות, קראי את התנאים והגישי בקשה לצוות.</p></div><div class="grid">
+        <div class="card"><div class="card-head"><h2>סיוע שיקומי</h2><span class="badge green">זמין לבחירה</span></div><p class="small">סיוע אישי או מקצועי בהתאם לצורך ולתנאי הזכאות.</p><button class="action" onclick="showDemoModal('סיוע שיקומי','<p>השירות כולל בדיקת התאמה ותיאום מול הצוות. ניתן לצרף מסמך רלוונטי לפי הצורך.</p><button class=\'action\' onclick=\'memberRequest(\"סיוע שיקומי\")\'>הגשת בקשה</button>')">פרטים והגשת בקשה</button></div>
+        <div class="card"><div class="card-head"><h2>מלגה</h2><span class="badge orange">אישור צוות</span></div><p class="small">הגשת בקשה למלגה לפי תנאי העמותה והמסמכים הנדרשים.</p><button class="action" onclick="memberRequest('מלגה')">הגשת בקשה</button></div>
+        <div class="card"><div class="card-head"><h2>ציוד או סיוע אישי</h2><span class="badge">בדיקת התאמה</span></div><p class="small">בקשה לציוד, התאמה או סיוע אישי מול רכזת העמותה.</p><button class="action" onclick="memberRequest('ציוד או סיוע אישי')">הגשת בקשה</button></div>
+      </div><div class="card" style="margin-top:16px"><div class="card-head"><h2>הבקשות האחרונות שלי</h2><span class="badge orange">מעקב אישי</span></div><div class="treatment"><div><strong>סיוע שיקומי</strong><div class="small">הוגשה ב־04.12.2026 · נבדקת על ידי הצוות</div></div><span class="badge orange">ממתינה</span></div></div>`;
+      memberView.appendChild(services);
+      const serviceButton = document.createElement('button');
+      serviceButton.innerHTML = '▣ <span>שירותים</span>';
+      serviceButton.onclick = () => window.showMember('services', serviceButton);
+      memberNav.insertBefore(serviceButton, memberNav.querySelector('button[onclick*="treatments"]'));
+      const previousShowMember = window.showMember;
+      window.showMember = function (id, btn) {
+        if (id !== 'services') return previousShowMember(id, btn);
+        if (typeof setMode === 'function') setMode('member');
+        document.querySelectorAll('#memberView > div').forEach((section) => section.classList.add('hidden'));
+        services.classList.remove('hidden');
+        document.querySelectorAll('#memberNav button').forEach((item) => item.classList.remove('active'));
+        (btn || serviceButton).classList.add('active');
+        document.getElementById('pageTitle').textContent = 'שירותים';
+      };
+    }
+
+    // Add documents and future appointments to the member profile without changing the existing profile route.
+    const profileTabs = document.querySelector('#staffProfile .tabs');
+    if (profileTabs && !profileTabs.querySelector('[data-profile-tab="documents"]')) {
+      const docsButton = document.createElement('button');
+      docsButton.dataset.profileTab = 'documents';
+      docsButton.textContent = 'מסמכים';
+      docsButton.onclick = () => {
+        profileTabs.querySelectorAll('button').forEach((item) => item.classList.remove('active'));
+        docsButton.classList.add('active');
+        document.getElementById('profileContent').innerHTML = '<div class="notice">מסמכים אישיים נשמרים בכרטיס החבר. מרכז המסמכים משמש לבקרה וחיפוש בלבד.</div><div class="list" style="margin-top:16px"><div class="treatment"><div><strong>טופס קליטה והסכמה</strong><div class="small">נחתם · 12.03.2024</div></div><span class="badge green">תקין</span></div><div class="treatment"><div><strong>אישור זכאות</strong><div class="small">נדרש עדכון · תוקף עד 31.12.2026</div></div><span class="badge orange">לעדכון</span></div><div class="treatment"><div><strong>סיכום טיפול</strong><div class="small">גישה למורשות בלבד · 02.12.2026</div></div><span class="badge">מוגבל</span></div></div>';
+      };
+      profileTabs.appendChild(docsButton);
+    }
+
+    const profileRenderer = window.renderProfileTab;
+    if (profileRenderer && !profileRenderer.__contextualProfile) {
+      const contextualProfile = function (tab, button) {
+        profileRenderer(tab, button);
+        if (tab === 'treatments') {
+          const content = document.getElementById('profileContent');
+          if (content && !content.querySelector('.future-appointments')) {
+            content.insertAdjacentHTML('afterbegin', '<div class="card future-appointments" style="margin-top:16px"><div class="card-head"><h2>תורים עתידיים</h2><span class="badge orange">2 מתוכננים</span></div><div class="treatment"><div><strong>פיזיותרפיה</strong><div class="small">13.12.2026 · 10:30 · קריית אונו · תמר לוי · חדר 2</div></div><span class="badge green">מאושר</span></div><div class="treatment"><div><strong>טיפול רגשי</strong><div class="small">18.12.2026 · 14:00 · ירושלים · מיכל רז · זמינות נשמרה</div></div><span class="badge">מתוכנן</span></div></div>');
+          }
+        }
+      };
+      contextualProfile.__contextualProfile = true;
+      window.renderProfileTab = contextualProfile;
+    }
+
+    // Make activity list entries open a fuller activity entity for the presentation.
+    const originalActivityList = window.openStaffActivityList;
+    if (originalActivityList && !window.openStaffActivityList.__fullCard) {
+      const fullActivityList = function (type) {
+        modal('כרטיס פעילות — ' + type, '<div class="notice">פעילות מלאה כוללת תוכן, מיקום, מכסה, משתתפים, הרשמות, נוכחות, מסמכים ופרסום.</div><div class="list" style="margin-top:14px"><div class="treatment"><div><strong>סדנת הורות</strong><div class="small">' + esc(type) + ' · 14.12.2026 · 18:00 · אחראית: מיכל רז</div></div><span class="badge green">פורסם</span></div><div class="treatment"><div><strong>מכסה והרשמות</strong><div class="small">18 מתוך 24 מקומות · 2 ממתינים</div></div><span class="badge orange">דורש מעקב</span></div><div class="treatment"><div><strong>מסמכים ואישורים</strong><div class="small">אישור ביטוח · רשימת משתתפים · חומר פרסום</div></div><span class="badge green">תקין</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="action" onclick="showDemoModal(\'ניהול הרשמות\',\'<div class=\\\'notice\\\'>בדמו ניתן לאשר משתתפים, לנהל רשימת המתנה ולסמן נוכחות.</div>\')">ניהול הרשמות</button><button class="ghost" onclick="showDemoModal(\'מסמכי הפעילות\',\'<div class=\\\'notice\\\'>מסמכי הפעילות נשמרים תחת האירוע עצמו.</div>\')">מסמכים ואישורים</button></div>');
+      };
+      fullActivityList.__fullCard = true;
+      window.openStaffActivityList = fullActivityList;
+    }
+
+    document.head.insertAdjacentHTML('beforeend', '<style>.planning-block{margin-top:16px}.planning-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.planning-item{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:right;display:grid;gap:6px;color:var(--navy);cursor:pointer;font:inherit}.planning-item:hover{border-color:var(--teal);box-shadow:0 5px 16px #173a6514}.planning-item span{font-size:12px;color:var(--muted)}@media(max-width:700px){.planning-grid{grid-template-columns:1fr}.planning-item{min-height:74px}}</style>');
+  })();
+</script>
 </html>

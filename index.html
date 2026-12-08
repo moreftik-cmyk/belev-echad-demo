@@ -300,5 +300,43 @@
   apply();
 })();
 </script>
+<script>
+/* Treatment workspace simplification: house-first calendar with inline treatment-type filtering. */
+(function(){
+  const panels=[...document.querySelectorAll('.treatment-house-switch')];
+  if(!panels.length)return;
+  const labels=[['פיזיים','טיפולים פיזיים'],['רגשיים','טיפולים רגשיים'],['משלימים','טיפולים משלימים']];
+  let activeType='';
+  function renderFiltered(panel,type){
+    const house=panel.dataset.house||'all';
+    const isMember=panel.closest('#memberTreatments');
+    const target=document.getElementById(isMember?'memberTreatmentCalendar':'treatmentCalendar');
+    if(!target||typeof treatmentCalendarMarkup!=='function')return;
+    target.innerHTML=treatmentCalendarMarkup('',type||null,house);
+    if(typeof normalizeCalendarColumns==='function')normalizeCalendarColumns();
+    const workspace=document.getElementById('treatmentWorkspace');if(workspace)workspace.classList.add('hidden');
+  }
+  panels.forEach(panel=>{
+    const all=[...panel.querySelectorAll('button')].find(b=>b.textContent.includes('כל הטיפולים'));
+    if(all)all.remove();
+    const heading=panel.querySelector('b');if(heading)heading.textContent='בחירת בית';
+    const filter=document.createElement('div');filter.className='treatment-type-filter';filter.innerHTML='<span class="treatment-filter-title">סינון לוז לפי סוג טיפול</span>'+labels.map(([key,label])=>`<button class="ghost" data-type="${key}">${label}</button>`).join('');
+    panel.insertAdjacentElement('afterend',filter);
+    filter.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+      const type=button.dataset.type;activeType=activeType===type?'':type;
+      filter.querySelectorAll('button').forEach(b=>b.classList.toggle('action',b===button&&activeType===type));
+      renderFiltered(panel,activeType);
+    }));
+  });
+  const previousHouse=window.selectTreatmentHouse;
+  window.selectTreatmentHouse=function(house){
+    activeType='';
+    document.querySelectorAll('.treatment-house-switch').forEach(panel=>panel.dataset.house=house);
+    previousHouse(house);
+    document.querySelectorAll('.treatment-type-filter button').forEach(b=>b.classList.remove('action'));
+  };
+  document.head.insertAdjacentHTML('beforeend','<style>.treatment-type-filter{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 16px}.treatment-filter-title{width:100%;font-size:12px;font-weight:700;color:var(--navy)}.treatment-type-filter button{padding:7px 11px;font-size:12px}@media(max-width:700px){.treatment-type-filter{gap:6px}.treatment-type-filter button{min-height:40px;padding:7px 9px}}</style>');
+})();
+</script>
 </body>
 </html>

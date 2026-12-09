@@ -683,4 +683,53 @@
     document.head.insertAdjacentHTML('beforeend', '<style>.meeting-simulations{margin:18px 0}.sim-track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.sim-choice-grid{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.sim-form{display:grid;gap:10px;margin:14px 0}.sim-form label,.sim-textarea{display:grid;gap:5px;font-weight:700;font-size:13px}.sim-form input,.sim-textarea textarea{border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}.sim-textarea{margin:14px 0}.sim-textarea textarea{min-height:70px;resize:vertical}.sim-progress{background:#eef6ff;border-radius:10px;padding:10px;margin-bottom:12px;color:var(--navy);font-weight:700}.sim-checklist,.sim-result,.sim-slot{display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0}.sim-checklist div,.sim-result span,.sim-slot span{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}.sim-slot{background:#f4fbfa}.sim-track-grid button{min-height:54px}@media(max-width:700px){.sim-track-grid{grid-template-columns:1fr}.meeting-simulations .card-head{align-items:flex-start}}</style>');
   })();
 </script>
+<script>
+  // Shareable read-only presentation mode. Enabled with ?readonly=1 and leaves the
+  // normal working demo unchanged for Mor.
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('readonly') !== '1') return;
+
+    document.body.classList.add('readonly-demo');
+    const banner = document.createElement('div');
+    banner.className = 'readonly-banner';
+    banner.innerHTML = '<strong>גרסת צפייה בלבד</strong><span>אפשר לעבור בין המסכים ולהציג את המערכת; פעולות שינוי, שליחה והרשמה מושבתות.</span>';
+    document.querySelector('.main')?.prepend(banner);
+
+    const isNavigation = (button) => button.closest('.nav, .switch') || button.matches('.tabs button') || button.classList.contains('planning-item');
+    const isClose = (button) => button.textContent.trim() === 'סגירה';
+    const isBlockedAction = (button) => {
+      const code = button.getAttribute('onclick') || '';
+      return /startMeetingSimulation|sim[A-Z]|member(Register|Request)|openStaffActivityEditor|selectTreatment|submit|send|save|create|approve|publish/i.test(code)
+        || button.matches('.action, .sim-track-grid button, .sim-choice-grid button');
+    };
+
+    document.querySelectorAll('input, textarea, select').forEach((field) => {
+      field.disabled = true;
+      field.setAttribute('aria-disabled', 'true');
+    });
+    document.querySelectorAll('button').forEach((button) => {
+      if (isBlockedAction(button) && !isNavigation(button) && !isClose(button)) {
+        button.classList.add('readonly-blocked');
+        button.setAttribute('aria-disabled', 'true');
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !button.classList.contains('readonly-blocked')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.showDemoModal?.('גרסת צפייה בלבד', '<p>הקישור הזה מיועד להצגת הדמו בלבד. פעולות כמו הרשמה, שליחה וקביעת תור יוצגו ויופעלו בגרסת העבודה בפגישה.</p>');
+    }, true);
+
+    document.head.insertAdjacentHTML('beforeend', `<style>
+      .readonly-banner{display:flex;gap:12px;align-items:center;background:#fff8e9;border:1px solid #f1d49a;color:#76551f;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:13px;line-height:1.5}
+      .readonly-banner span{color:#8a6b35}
+      .readonly-blocked{opacity:.48!important;cursor:not-allowed!important}
+      .readonly-demo input:disabled,.readonly-demo textarea:disabled,.readonly-demo select:disabled{background:#f3f5f6;cursor:not-allowed}
+      @media(max-width:600px){.readonly-banner{align-items:flex-start;flex-direction:column;gap:3px}}
+    </style>`);
+  })();
+</script>
 </html>
